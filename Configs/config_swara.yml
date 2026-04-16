@@ -1,0 +1,88 @@
+log_dir: "Models/SwaraTTS"
+first_stage_path: "first_stage.pth"
+save_freq: 2
+log_interval: 10
+device: "cuda"
+
+# SwaraTTS Two-Phase Training
+epochs_phase_1: 200 # FM Foundation
+epochs_phase_2: 100 # NSP Training
+
+batch_size: 16
+max_len: 400 
+pretrained_model: ""
+load_only_params: false 
+
+F0_path: "Utils/JDC/bst.t7"
+ASR_config: "Utils/ASR/config.yml"
+ASR_path: "Utils/ASR/epoch_00080.pth"
+PLBERT_dir: 'Utils/PLBERT/'
+
+data_params:
+  train_data: "Data/train_list.txt"
+  val_data: "Data/val_list.txt"
+  root_path: "/local/SwaraTTS/wavs"
+  OOD_data: "Data/OOD_texts.txt"
+  min_length: 50 
+
+preprocess_params:
+  sr: 24000
+  spect_params:
+    n_fft: 2048
+    win_length: 1200
+    hop_length: 300
+
+model_params:
+  multispeaker: false
+  dim_in: 64 
+  hidden_dim: 256 # SwaraTTS standard
+  max_conv_dim: 512
+  n_layer: 3
+  n_mels: 80
+  n_token: 30000 # BPE vocab size
+  max_dur: 50 
+  style_dim: 256 # SwaraTTS standard
+  dropout: 0.2
+
+  # config for decoder
+  decoder: 
+      type: 'swara' 
+      upsample_rates :  [10, 6]
+      upsample_initial_channel: 512
+      
+  # No SLM config (slm block removed)
+  
+  # Flow Matching config
+  flow_matching:
+    sigma_min: 0.1
+    transformer:
+      num_layers: 6
+      num_heads: 8
+      hidden_dim: 256
+
+  # NSP config
+  nsp:
+    max_steps: 6
+    hidden_dim: 128
+  
+loss_params:
+    lambda_mel: 5. 
+    lambda_gen: 1. 
+    lambda_fm: 1.0 # Flow Matching loss
+    lambda_nsp: 1.0 # NSP loss
+    lambda_div: 0.1 # Jacobian divergence loss
+    
+    lambda_mono: 1. 
+    lambda_s2s: 1. 
+    TMA_epoch: 50 
+
+    lambda_F0: 1. 
+    lambda_norm: 1. 
+    lambda_dur: 1. 
+    lambda_ce: 20. 
+    lambda_sty: 1. 
+    
+optimizer_params:
+  lr: 0.0001 
+  bert_lr: 0.00001 
+  ft_lr: 0.00001 
